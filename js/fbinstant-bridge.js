@@ -3,6 +3,7 @@
 
   const LOCAL_LEADERBOARD_KEY = "mr_flen_sound_rush_leaderboard_v1";
   const WAIT_FOR_SDK_MS = 1800;
+  const INIT_TIMEOUT_MS = 3000;
 
   function delay(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -105,7 +106,24 @@
       this.fb = sdk.fb;
       this.mode = sdk.mode;
 
-      await this.fb.initializeAsync();
+      // Race initializeAsync against a timeout. Outside a real Facebook iframe
+      // the real SDK hangs indefinitely — fall back to local mode if it doesn't
+      // settle within INIT_TIMEOUT_MS.
+      try {
+        await Promise.race([
+          this.fb.initializeAsync(),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("FBInstant.initializeAsync timed out")), INIT_TIMEOUT_MS)
+          )
+        ]);
+      } catch (err) {
+        console.warn("[SoundRushFB] initializeAsync failed or timed out; switching to local mode.", err);
+        this.fb = makeFallbackFBInstant();
+        this.mode = "local";
+        window.FBInstant = this.fb;
+        await this.fb.initializeAsync();
+      }
+
       this.initialized = true;
       this.setLoadingProgress(18);
       if (onProgress) onProgress(18);
