@@ -1,0 +1,12 @@
+{
+  "id": "track_slug_here",
+  "title": "Exact Mr.FLEN Track Title",
+  "artist": "Mr.FLEN",
+  "facebookSoundLabel": "Exact label used in Facebook Sounds / Meta audio library",
+  "audioFile": "assets/audio/track_slug_here.mp3",
+  "bpm": 128,
+  "duration": 45,
+  "difficulty": 3,
+  "mood": ["bass", "night", "energy"],
+  "unlockRule": "default"
+}
